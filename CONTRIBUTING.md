@@ -22,17 +22,33 @@ what you plan, so that nobody does the same work twice.
   the core, the pull request says so, and that change gets its own `core/` branch.
 - [`CLAUDE.md`](CLAUDE.md) holds the rules for everyone, and Claude Code reads it on its own. Read it once.
 
-## Where to start in the core
+## Changing the core
 
-When fixing a wrong or missing link in the shared Rust core (outside a single language or format):
+Most rules that make a link are shared by every language. When a link is wrong or missing and the fault is
+not in the reader of one language or format, this table says where its rule lives. The first lines of each
+file say what it does.
 
-- `src/index.rs` — builds and stores the project index.
-- `src/link.rs` and `src/link/` — resolves references and builds cross-file links.
-- `src/facts.rs` — extracts facts from parsed files before linking.
-- `src/check.rs` and `src/breaks.rs` — checks links and reports broken references.
-- `src/lang/` and `src/format/` — per-language and per-format adapters (separate from shared core logic).
+| A link of this kind | Is made in |
+|---|---|
+| What a name means, in every language | `src/link.rs`, `src/names.rs` |
+| A use that the code names in text | `src/link/hidden.rs` |
+| Web calls and routes | `src/link/sending.rs`, `src/web.rs` |
+| Fields of what a route answers | `src/responses.rs` |
+| Jobs, queues and topics | `src/link/posting.rs`, `src/queues.rs` |
+| gRPC and GraphQL | `src/rpc.rs`, `src/graphql.rs` |
+| Settings | `src/settings.rs` |
+| Packages and versions | `src/packages.rs` |
+| Commands that start a file | `src/runs.rs` |
+| Tables and columns | `src/tables.rs`, `src/lang/sql/` |
+| What breaks, and the check after an edit | `src/breaks.rs`, `src/check.rs` |
 
-Run `cargo test` to verify changes against the invented repositories in `tests/worlds`.
+The way of working is the same as for [a wrong or missing link](#a-wrong-or-missing-link):
+
+1. Write the smallest invented code that shows the fault, with its right answer, in `tests/worlds/harbor/`.
+2. Run `cargo test`, and see it fail.
+3. Change the core until it passes, with every other answer still right.
+
+A `core/` pull request holds one rule.
 
 ## Adding a language
 
